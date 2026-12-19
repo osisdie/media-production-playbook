@@ -1,6 +1,6 @@
 # Local AI lyric music video — 只用本機開源模型做擬真歌詞 MV（6 GB 筆電 GPU）
 
-> 雲端流程通常是「Midjourney 生圖 → Runway／Kling 圖生影片 → Suno 作曲含人聲 → AE／剪映動態歌詞」。這份是把每一步換成**本機開源模型**的實測：一台 6 GB VRAM 的筆電 GPU（Blackwell）、WSL2 4 vCPU、31 GB RAM，ComfyUI headless 驅動。實測用的是一首 8 行、介紹虛構產品功能的中文歌。下面是流程、量到的數字、授權注意事項，以及踩過的坑。配樂與節拍格線見 [beat-synced-launch-video](beat-synced-launch-video.md)，人聲品管見 [narration-qa](narration-qa.md)，成片審查見 [marketing-review](marketing-review.md)。
+> 雲端流程通常是「Midjourney 生圖 → Runway／Kling 圖生影片 → Suno 作曲含人聲 → AE／剪映動態歌詞」。這份是把每一步換成**本機開源模型**的實測：一台 6 GB VRAM 的筆電 GPU（Blackwell）、WSL2 4 vCPU、31 GB RAM，ComfyUI headless 驅動。實測用的是一首 8 行、介紹虛構產品功能的中文歌。下面是流程、量到的數字、授權注意事項，以及踩過的坑。配樂與節拍格線見 [beat-synced-launch-video](beat-synced-launch-video.md)，人聲品管見 [narration-qa](narration-qa.md)，成片審查見 [marketing-review](marketing-review.md)，長時間背景歌單（不嚇人的門檻、剪接、歌詞字幕）見 [calm-music-qc](calm-music-qc.md)。
 
 ## TL;DR
 

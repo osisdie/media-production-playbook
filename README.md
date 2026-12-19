@@ -12,6 +12,7 @@ Highlights:
 - **Narration-driven video** with Remotion, plus optional Blender 3D shots — all CPU-friendly.
 - **Beat-synced launch videos** — locally generated rhythmic music (ACE-Step + stems + procedural drums), one beat grid shared by music, edit and 3D animation. See [docs/playbooks/beat-synced-launch-video.md](docs/playbooks/beat-synced-launch-video.md).
 - **Realistic AI lyric music video with local open models only** — measured on a 6 GB laptop GPU: SDXL/FLUX keyframes, IP-Adapter character consistency, FramePack vs LTX image-to-video, ACE-Step songs with Mandarin vocals, licence flags and an overnight budget. See [docs/playbooks/local-ai-music-video.md](docs/playbooks/local-ai-music-video.md).
+- **Calm background music that never startles** — hour-long work / study / sleep playlists from generated tracks: gates for loud jumps, hits, stop-and-snap and metallic high notes, a static de-harsh EQ plus a slow full-band startle limiter, cutting songs where they really end, vocal-first ordering, lyric captions aligned to the playlist timeline, and an AAC true-peak check. See [docs/playbooks/calm-music-qc.md](docs/playbooks/calm-music-qc.md) and `scripts/music/`.
 
 It is three things at once:
 
@@ -77,6 +78,7 @@ python3 scripts/vo/verify.py examples/course-demo/project.zh.json   # narration 
 docs/playbooks/   voice-production · taiwanese-taigi · narration-qa · course-video · promo-video · marketing-review · blender-in-pipeline
                   · beat-synced-launch-video (3D + music + beat-grid editing, multi-agent orchestration)
                   · local-ai-music-video (keyframes → image-to-video → song with vocals → kinetic lyrics, 6 GB GPU)
+                  · calm-music-qc (hour-long background playlists that never startle: gates, de-harsh, captions)
 docs/platform/    windows-wsl · macos · low-resource
 docs/consent/     voice consent record template (before cloning anyone's voice)
 skills/           the same knowledge as Claude Code skills (copy into ~/.claude/skills)
@@ -85,6 +87,8 @@ scripts/tts/      Kokoro synthesis → per-line wav + timing.json
 scripts/vo/       narration QA: verify (CER/WER, drag, rate, UTMOS), pick_takes, prosody (Praat PSOLA)
                   (a line can carry "qa_text" when the TTS text is a respelling, e.g. "Ver-dah-lo")
 scripts/video/    Remotion render, ffmpeg loudness post, stills/contact sheet, preview GIFs
+scripts/music/    calm-music QC: harsh_check, pick_tracks, soften / deharsh, song_end, build_playlist,
+                  lyrics_captions (optional faster-whisper), remux_audio (AAC true-peak check), nature_bed
 scripts/blender/  find Blender per OS, procedural scene, frames → alpha video
 scripts/check/    private-term scan + pre-commit hook (gitleaks)
 remotion/         one Remotion project: shared kit + example compositions

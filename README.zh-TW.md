@@ -12,6 +12,7 @@
 - **由旁白驅動的影片**：Remotion，加上選用的 Blender 3D 鏡頭，CPU 就跑得動。
 - **踩在拍上的產品發表片**：本機生成節奏型配樂（ACE-Step＋分軌＋程式鼓組），配樂、剪接、3D 動畫共用同一條節拍格線。見 [docs/playbooks/beat-synced-launch-video.md](docs/playbooks/beat-synced-launch-video.md)。
 - **只用本機開源模型做擬真 AI 歌詞 MV**：在 6 GB 筆電 GPU 上實測 SDXL／FLUX 關鍵畫面、IP-Adapter 角色一致、FramePack 與 LTX 圖生影片、ACE-Step 中文人聲作曲，附授權注意事項和一晚的產能估算。見 [docs/playbooks/local-ai-music-video.md](docs/playbooks/local-ai-music-video.md)。
+- **整晚播放也不會嚇到人的背景音樂**：用生成曲串成工作／讀書／睡覺用的一小時歌單——突然變大聲、重擊、停頓後突然回來、金屬感高音的門檻檢查，靜態 de-harsh EQ 加慢速全頻 startle limiter，在歌真正結束處剪接，人聲優先的排序，對齊歌單時間軸的歌詞字幕，以及 AAC 編碼後的 true peak 檢查。見 [docs/playbooks/calm-music-qc.md](docs/playbooks/calm-music-qc.md) 和 `scripts/music/`。
 
 它同時是三樣東西：
 
@@ -75,6 +76,7 @@ python3 scripts/vo/verify.py examples/course-demo/project.zh.json   # 旁白品�
 docs/playbooks/   聲音製作・台語 TTS 與 ASR・旁白品管・課程片・宣傳片・行銷審查・Blender 進管線
                   ・有節奏感的 3D 發表片（配樂＋節拍剪輯＋多 agent 協調）
                   ・本機 AI 歌詞 MV（關鍵畫面 → 圖生影片 → 含人聲作曲 → 動態歌詞，6 GB GPU）
+                  ・不會嚇到人的背景音樂（一小時歌單：門檻檢查、de-harsh、歌詞字幕）
 docs/platform/    Windows WSL・macOS・低資源機器
 docs/consent/     聲音同意紀錄範本（clone 任何人的聲音之前）
 skills/           同樣的知識，做成 Claude Code skill（複製到 ~/.claude/skills）
@@ -83,6 +85,8 @@ scripts/tts/      Kokoro 合成 → 每句 wav＋timing.json
 scripts/vo/       旁白品管：verify（CER/WER、拖音、語速、UTMOS）、pick_takes、prosody（Praat PSOLA）
                   （TTS 文字用了改寫拼法時，例如「Ver-dah-lo」，該句可以加 "qa_text"）
 scripts/video/    Remotion render、ffmpeg 響度後製、抽幀／contact sheet、預覽 GIF
+scripts/music/    背景音樂品管：harsh_check、pick_tracks、soften／deharsh、song_end、build_playlist、
+                  lyrics_captions（選用 faster-whisper）、remux_audio（AAC true peak 檢查）、nature_bed
 scripts/blender/  依 OS 找 Blender、程序產生場景、影格 → 透明背景影片
 scripts/check/    私有詞掃描＋pre-commit hook（gitleaks）
 remotion/         一個 Remotion 專案：共用元件＋範例 composition
