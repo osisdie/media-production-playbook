@@ -11,6 +11,7 @@ CPU int8; MUSIC_ASR_OFFLINE=1 to forbid model downloads.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -18,6 +19,25 @@ SR = 16000
 MODEL = os.environ.get("MUSIC_ASR_MODEL", "small")
 WIN, HOP = 30.0, 20.0
 _model = None
+# Whisper invents words over instrumental intros: subtitle credits, "Music", "thanks for watching", "subscribe"
+FILLER = re.compile(os.environ.get("MUSIC_ASR_FILLER",
+                                   r"字幕|subtitle|\bmusic\b|thank|watching|subscribe|amara|\bby\b"), re.I)
+
+
+def first_sung_word(words, run_len=3, within=4.0, min_prob=0.5):
+    """Start (s) of the first real sung word in [[word, start, end, prob], ...], or None.
+
+    A word counts only if it is not a known filler, lasts < 3 s, and starts a run of >= `run_len` non-filler words
+    within `within` s whose mean probability is >= `min_prob`. A naive "first word" often lands on a hallucinated
+    credit line at 0 s or in the middle of a long instrumental intro, and the song then opens with 30 s of intro.
+    """
+    for i, (w, s, e, _p) in enumerate(words):
+        if FILLER.search(w) or e - s >= 3.0:
+            continue
+        run = [x for x in words[i:i + run_len + 1] if x[1] - s <= within and not FILLER.search(x[0])]
+        if len(run) >= run_len and sum(x[3] for x in run) / len(run) >= min_prob:
+            return float(s)
+    return None
 
 
 def have_asr():

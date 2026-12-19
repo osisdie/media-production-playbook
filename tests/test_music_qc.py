@@ -11,7 +11,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "music"))
 import lyrics_captions as LC  # noqa: E402
-from pick_tracks import alternate  # noqa: E402
+from asr import first_sung_word  # noqa: E402
+from pick_tracks import alternate, separate_takes, take_family  # noqa: E402
 
 try:
     import numpy as np
@@ -33,6 +34,31 @@ class Ordering(unittest.TestCase):
     def test_more_songs_than_instrumentals(self):
         self.assertEqual(alternate(["song-1.wav", "song-2.wav", "song-3.wav", "pad.wav"]),
                          ["song-1.wav", "pad.wav", "song-2.wav", "song-3.wav"])
+
+
+    def test_takes_of_the_same_song_never_adjacent(self):
+        self.assertEqual(take_family("music/song-b-s2.wav"), "song-b")
+        songs = separate_takes(["song-b-s2.wav", "song-b-s3.wav", "song-a-s1.wav", "song-c-s1.wav"])
+        fam = [take_family(s) for s in songs]
+        self.assertTrue(all(fam[i] != fam[(i + 1) % len(fam)] for i in range(len(fam))), songs)  # wrap-around too
+        self.assertEqual(separate_takes(["song-b-s1.wav", "song-b-s2.wav"]), ["song-b-s1.wav", "song-b-s2.wav"])  # impossible
+        order = alternate(["song-b-s2.wav", "song-b-s3.wav", "song-a-s1.wav", "bossa-s1.wav"])
+        self.assertEqual(order[0], "song-b-s2.wav")
+        self.assertNotIn("song-b-s3.wav", (order[1], order[-1]))
+
+
+class Onset(unittest.TestCase):
+    def test_skips_words_invented_over_an_intro(self):
+        words = [[" Subtitles by the community", 0.0, 2.0, 0.4], [" Music", 12.0, 12.5, 0.85],
+                 [" Thank", 20.0, 20.3, 0.7], [" you", 20.3, 20.5, 0.7],
+                 [" rain", 31.0, 31.4, 0.8], [" on", 31.4, 31.6, 0.9], [" the", 31.6, 31.8, 0.9], [" window", 31.8, 32.5, 0.7]]
+        self.assertEqual(first_sung_word(words), 31.0)
+
+    def test_isolated_low_confidence_word_is_not_an_onset(self):
+        words = [[" la", 5.0, 5.2, 0.2], [" hey", 15.0, 15.2, 0.3], [" rain", 30.0, 30.4, 0.8], [" falls", 30.4, 30.8, 0.8],
+                 [" soft", 30.8, 31.2, 0.8]]
+        self.assertEqual(first_sung_word(words), 30.0)
+        self.assertIsNone(first_sung_word([[" Music", 0.0, 1.0, 0.9]]))
 
 
 class Captions(unittest.TestCase):

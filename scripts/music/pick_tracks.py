@@ -11,12 +11,15 @@
    so they only decide which of the passing tracks are cleanest. Keep the best --keep.
 5. ORDER: songs (name starts with "song") and instrumentals alternate, the playlist opens on a song, and there are
    never more instrumentals than songs (--no-alternate keeps rank order, e.g. for instrumental-only playlists).
+   Two takes of the same song (song-b-s2 / song-b-s3: same lyrics) are never adjacent, wrap-around included.
 Writes the ordered names to <dir>/picks.txt (or --out) and the measurement table to <dir>/check.txt.
 Needs numpy and ffmpeg (the ordering logic itself is pure Python).
 """
 import argparse
 import glob
+import itertools
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,10 +38,27 @@ def is_song(name, prefix="song"):
     return os.path.basename(name).startswith(prefix)
 
 
+def take_family(name):
+    """song-b-s2.wav -> song-b: takes (seeds) of the same song share lyrics."""
+    return re.sub(r"-s\d+$", "", os.path.splitext(os.path.basename(name))[0])
+
+
+def separate_takes(songs, max_search=7):
+    """Reorder so two takes of the same song are never adjacent, wrap-around included (the playlist repeats).
+    Brute force over permutations (first valid one = closest to rank order); unchanged if none exists or the
+    list is longer than max_search."""
+    if len(songs) < 2 or len(songs) > max_search:
+        return list(songs)
+    for perm in itertools.permutations(songs):
+        if all(take_family(perm[i]) != take_family(perm[(i + 1) % len(perm)]) for i in range(len(perm))):
+            return list(perm)
+    return list(songs)
+
+
 def alternate(names, prefix="song", songs_first=True):
     """Songs and instrumentals alternate, opening on a song; instrumentals are capped at the number of songs
-    (at least one), so two instrumentals never play back to back. Order within each kind is kept."""
-    songs = [n for n in names if is_song(n, prefix)]
+    (at least one), so two instrumentals never play back to back. Takes of the same song are kept apart."""
+    songs = separate_takes([n for n in names if is_song(n, prefix)])
     others = [n for n in names if not is_song(n, prefix)]
     if not songs:
         return others

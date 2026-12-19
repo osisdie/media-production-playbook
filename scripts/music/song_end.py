@@ -28,7 +28,8 @@ MIN_FRAC = 0.75     # never cut before this share of the file
 DIP_DB = 20.0       # dip = this far under the track's median short-term level ...
 DIP_LEN = 0.4       # ... for at least this long
 KEEP = 0.6          # keep this much of the dip (the song's last decay); the playlist fades over it
-VOCAL_LEAD = 3.0    # a vocal track starts this long before its first sung word
+VOCAL_LEAD = 3.0    # a vocal track starts this long before its first sung word; keep it >= the fade-in at a
+                    # trimmed start (build_playlist.FADE_IN), or the fade swallows the first word
 SONG_PREFIX = os.environ.get("MUSIC_SONG_PREFIX", "song")
 
 
@@ -64,15 +65,11 @@ def is_song(path):
     return os.path.basename(path).startswith(SONG_PREFIX)
 
 
-def vocal_onset(path, min_prob=0.3):
-    """First sung word (s) from the ASR cache, or None. Skips Whisper's low-probability filler at 0 s."""
+def vocal_onset(path):
+    """First sung word (s) from the ASR cache (full-file pass), or None. Ignores words Whisper invents over
+    instrumental intros (see asr.first_sung_word)."""
     passes = asr.read_cache(path)
-    if not passes:
-        return None
-    for _w, s, e, prob in passes[0]["words"]:
-        if prob >= min_prob and e - s < 3.0:
-            return float(s)
-    return None
+    return asr.first_sung_word(passes[0]["words"]) if passes else None
 
 
 def read_cuts(path):

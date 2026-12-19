@@ -32,6 +32,7 @@ from deharsh import CHAIN as DEHARSH  # noqa: E402
 from song_end import is_song, track_window, vocal_onset  # noqa: E402
 
 LRA = 20
+FADE_IN = 1.0   # at a trimmed start; must stay <= song_end.VOCAL_LEAD and below any cuts.json start lead
 PRE = "highpass=f=30,aresample=192000,alimiter=limit=0.79:attack=1:release=60:level=false,aresample=48000"  # ~-2 dBTP
 
 
@@ -100,7 +101,7 @@ def main():
             name = os.path.basename(t)
             if start > 0 or cut < full - 0.5:
                 cut_wav = os.path.join(tmp, f"c{k}.wav")
-                fades = f"afade=t=out:st={cut - start - 1:.2f}:d=1" + (",afade=t=in:d=1" if start > 0 else "")
+                fades = f"afade=t=out:st={cut - start - 1:.2f}:d=1" + (f",afade=t=in:d={FADE_IN}" if start > 0 else "")
                 run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{start:.2f}", "-i", t,
                      "-t", f"{cut - start:.2f}", "-af", fades, "-c:a", "pcm_s24le", cut_wav])
                 print(f"  {name}: {start:.1f}-{cut:.1f} s of {full:.1f} s")

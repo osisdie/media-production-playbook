@@ -47,7 +47,7 @@ python3 scripts/music/remux_audio.py --video build/rainy-cafe/picture.mp4 \
 | 檔案 | 用途 |
 |---|---|
 | `harsh_check.py` | 量測 jumps／hits／high %／stops（門檻）與 spikes／tings（排名）；`--deharsh` 以交付時的處理後狀態量測；`--strict` 門檻不過就 exit 1；`--json` 輸出 |
-| `pick_tracks.py` | 量測整個資料夾、套用 `exclude.txt`、門檻、排名、歌與器樂交替，寫 `picks.txt` 和 `check.txt` |
+| `pick_tracks.py` | 量測整個資料夾、套用 `exclude.txt`、門檻、排名、歌與器樂交替、同一首歌的 take 不相鄰，寫 `picks.txt` 和 `check.txt` |
 | `deharsh.py` | 靜態 de-harsh 濾波鏈（慢速全頻壓縮、5 kHz −6 dB high shelf、8 kHz low-pass ×2） |
 | `soften.py` | startle limiter：峰值不得超過前 3 秒的參考值＋8 dB，參考值每秒最多上升 8 dB |
 | `song_end.py` | 找歌真正結束的位置；`track_window()` 合併 `cuts.json` 與人聲起點，供建歌單與字幕共用 |
@@ -98,7 +98,10 @@ python3 scripts/music/remux_audio.py --video build/rainy-cafe/picture.mp4 \
 
 ### 6. 有人聲的歌單，人聲要馬上出來
 - 前奏太長，聽眾會以為這是純背景音樂。每首歌從**第一句歌詞前約 3 秒**開始（ASR 找第一個可信的字，`cuts.json` 的 start 優先）；生成時也可以在提示詞要求「vocals start right away, very short intro」。
+- **ASR 會在器樂前奏上「聽到」不存在的字**：字幕來源署名、「Music」、「thanks for watching」、「subscribe」，而且機率可能很高（0.85）。直接取「第一個字」會停在前奏裡，歌一開頭還是 30 秒以上的器樂。`asr.first_sung_word()` 只接受不是這類填充詞、而且開頭的 4 秒內有至少 3 個非填充詞、平均機率 ≥ 0.5 的字（填充詞清單可用 `MUSIC_ASR_FILLER` 改）。
+- 剪掉的開頭會加淡入：**開始點要比第一個字早至少一個淡入長度**，不然第一個字會被淡入吃掉。預設淡入 1 秒、提前 3 秒；用 `cuts.json` 手動指定 start 時也要留這個餘裕。
 - 整小時**以一首歌開場**，歌與器樂交替，器樂數量不超過歌的數量（不會連續兩首器樂）。
+- 同一首歌的不同 take（例如 `song-b-s2`、`song-b-s3`，歌詞相同）**不要相鄰**，歌單會重複播放，所以最後一首接回第一首也算。`pick_tracks.py` 在歌不多時（≤ 7 首）窮舉排列，找最接近排名順序的一種。
 - 交叉淡化 **4 秒**：8 秒會讓上一首最後一句和下一首第一句疊在一起，兩個人聲同時唱。
 
 ### 7. AAC 會把 true peak 推高
@@ -136,7 +139,7 @@ python3 scripts/music/remux_audio.py --video build/rainy-cafe/picture.mp4 \
 ## Checklist — 交付前
 - [ ] 每首入選曲都過了門檻（`check.txt` 存檔），人耳否決的寫進 `exclude.txt`
 - [ ] 每首都剪在歌真正結束的地方；有疑問的用 `cuts.json` 手動指定
-- [ ] 有人聲的歌單：以歌開場、歌與器樂交替、每首人聲在幾秒內出現
+- [ ] 有人聲的歌單：以歌開場、歌與器樂交替、同一首歌的 take 不相鄰、每首人聲在幾秒內出現（第一個字沒被淡入吃掉）
 - [ ] 整條成品 `harsh_check.py --strict` 通過
 - [ ] 編碼後的 mp4 true peak ≤ −1.5 dBTP、響度符合平台規格
 - [ ] 字幕是寫好的歌詞、時間對得上、位置避開畫面上的文字，在不公開影片上預覽過
